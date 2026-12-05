@@ -230,6 +230,7 @@ private fun ServerDetails(engine: UceEngine, id: Long, close: () -> Unit) {
                 InfoRow("Последний успех", if (s.successAt <= 0) "" else stamp(s.successAt))
                 InfoRow("Причина", s.lastError)
                 InfoRow("Задержка", if (s.latencyMs < 0) "" else "${s.latencyMs} мс · ${LatencyClass.of(s.latencyMs).title} · медиана ${s.medianMs}")
+                key(s.id) { ServerSpeedPanel(engine, s) }
                 InfoRow("Рейтинг", "${s.score} из 100 · успешных ${s.successes} из ${s.checks}")
                 InfoRow("HTTPS", when (s.https) { true -> "проходит, сертификат проверен"; false -> "не проходит"; null -> "не проверялся" })
                 InfoRow("Анонимность", s.anonymity.title)
@@ -256,7 +257,6 @@ private fun ServerDetails(engine: UceEngine, id: Long, close: () -> Unit) {
                 // Кнопки переносятся на новые строки: за краем экрана не остаётся ни одной, включая «Удалить».
                 FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     AssistChip(onClick = { close(); connect(UceMode.PROXY, s.id) }, enabled = !s.blocked, label = { Text("Через прокси") })
-                    AssistChip(onClick = { close(); connect(UceMode.VPN, s.id) }, enabled = !s.blocked && SelectionRules.vpnCapable(s), label = { Text("Через VPN") })
                     AssistChip(onClick = { engine.recheck(longArrayOf(s.id)) }, label = { Text("Проверить") })
                 }
                 FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
